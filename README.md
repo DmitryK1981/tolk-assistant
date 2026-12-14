@@ -227,18 +227,6 @@ curl -X POST http://127.0.0.1:8000/capture \
 
 Подробная таблица и результаты живого прогона: [tests_data/README.md](tests_data/README.md).
 
-Критерии приёмки и где их проверить:
-
-- `POST /capture` создаёт задачу/заметку и возвращает `item_type` — примеры выше,
-  `tests/integration/test_api_flow.py`.
-- `GET /tasks` показывает созданные задачи с фильтром `open|done` — тот же тест.
-- `POST /tasks/{id}/done` реально меняет статус; повторный вызов возвращает
-  `{"status":"ok"}` — тест идемпотентности.
-- «Плохой» вход №10 даёт `needs_review=true`, виден в `/review`, причина —
-  в `/journal` и `audit_runs.error`.
-- После прогона 10 входов в `audit_runs` ≥ 10 запусков (факт: 30) с причинами
-  `LOW_CONFIDENCE` и `VAGUE_INPUT`.
-
 Живой прогон всех входов:
 
 ```bash
