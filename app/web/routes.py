@@ -133,6 +133,7 @@ def capture(
             error=str(exc),
             status_code=422,
         )
+    session.commit()
     return _redirect("/")
 
 
@@ -149,6 +150,7 @@ def review_item(
     item_id: str,
     service: ReviewDep,
     items_service: ItemDep,
+    session: SessionDep,
     title: Annotated[str | None, Form()] = None,
     priority: Annotated[str | None, Form()] = None,
     text: Annotated[str | None, Form()] = None,
@@ -178,6 +180,7 @@ def review_item(
             error=str(exc),
             status_code=422,
         )
+    session.commit()
     return _redirect("/review")
 
 
@@ -205,12 +208,15 @@ def tasks_page(
 
 
 @router.post("/ui/tasks/{task_id}/done")
-def mark_done(request: Request, task_id: str, service: TaskDep) -> Any:
+def mark_done(
+    request: Request, task_id: str, service: TaskDep, session: SessionDep
+) -> Any:
     user = _current_user(request)
     try:
         service.mark_done(task_id=task_id, user_id=user)
     except DomainError as exc:
         return _redirect(f"/ui/tasks?error={quote(str(exc))}")
+    session.commit()
     return _redirect("/ui/tasks")
 
 
@@ -239,6 +245,7 @@ def edit_note(
     note_id: str,
     service: NoteDep,
     items_service: ItemDep,
+    session: SessionDep,
     text: Annotated[str, Form()],
     tags: Annotated[str | None, Form()] = None,
 ) -> Any:
@@ -269,16 +276,20 @@ def edit_note(
             error=str(exc),
             status_code=422,
         )
+    session.commit()
     return _redirect(f"/ui/items/{note_id}")
 
 
 @router.post("/ui/notes/{note_id}/delete")
-def delete_note(request: Request, note_id: str, service: NoteDep) -> Any:
+def delete_note(
+    request: Request, note_id: str, service: NoteDep, session: SessionDep
+) -> Any:
     user = _current_user(request)
     try:
         service.delete(note_id, user)
     except DomainError as exc:
         return _redirect(f"/ui/notes?error={quote(str(exc))}")
+    session.commit()
     return _redirect("/ui/notes")
 
 
@@ -328,6 +339,7 @@ def memory_page(request: Request, service: MemoryDep) -> Any:
 def create_memory(
     request: Request,
     service: MemoryDep,
+    session: SessionDep,
     key: Annotated[str, Form()],
     value: Annotated[str, Form()],
 ) -> Any:
@@ -344,16 +356,20 @@ def create_memory(
             error=str(exc),
             status_code=422,
         )
+    session.commit()
     return _redirect("/ui/memory")
 
 
 @router.post("/ui/memory/{fact_id}/delete")
-def delete_memory(request: Request, fact_id: str, service: MemoryDep) -> Any:
+def delete_memory(
+    request: Request, fact_id: str, service: MemoryDep, session: SessionDep
+) -> Any:
     user = _current_user(request)
     try:
         service.delete(fact_id=fact_id, user_id=user)
     except DomainError as exc:
         return _redirect(f"/ui/memory?error={quote(str(exc))}")
+    session.commit()
     return _redirect("/ui/memory")
 
 
