@@ -9,6 +9,9 @@ zadanie
 *.docx
 # Локальная папка со сдачей не должна попадать в Docker-образ.
 submission
+# Локальные документы проекта не должны попадать в Docker-образ.
+/docs
+/PLAN.md
 .venv
 venv
 __pycache__

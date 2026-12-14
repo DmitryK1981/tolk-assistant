@@ -17,8 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY scripts ./scripts
 COPY tests_data ./tests_data
-COPY docs ./docs
-COPY PLAN.md README.md .env.example ./
+COPY README.md .env.example ./
 
 RUN mkdir -p /app/data && chown -R app:app /app
 

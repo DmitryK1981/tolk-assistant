@@ -265,8 +265,7 @@ ProxyAPI (DeepSeek V4.1 Flash + fallback GPT-6 Luna)   SQLite + репозито
 Pydantic-валидация → needs_review → audit_runs
 ```
 
-Подробнее: [PLAN.md](PLAN.md) и [docs/CONCEPT.md](docs/CONCEPT.md).
-Решение по модели: [docs/ADR-001-llm-proxyapi.md](docs/ADR-001-llm-proxyapi.md).
+Полная схема и принятые решения описаны в разделах ниже.
 
 ---
 
@@ -332,7 +331,6 @@ app/
 tests/          # unit + integration, без сети
 tests_data/     # 10 обязательных входов
 scripts/        # live-смоуки и прогон входов
-docs/           # концепция и ADR
 Dockerfile
 docker-compose.yml
 ```
