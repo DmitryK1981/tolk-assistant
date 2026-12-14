@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Память · Толк{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Память команды</p>
+    <h1>Контекст, который делает разбор точнее</h1>
+    <p class="lede">Факты о людях, проектах и правилах подмешиваются в запрос к модели. Например: «Ира — юрист, договоры».</p>
+  </div>
+</div>
+
+<div class="memory-layout">
+  <section class="panel">
+    <h2>Добавить факт</h2>
+    <form method="post" action="/ui/memory" class="memory-form">
+      <label class="field">
+        <span>Ключ</span>
+        <input name="key" maxlength="200" required placeholder="Ира">
+      </label>
+      <label class="field">
+        <span>Значение</span>
+        <input name="value" maxlength="2000" required placeholder="юрист, отвечает за договоры">
+      </label>
+      <button class="btn btn-primary" type="submit">Добавить</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Факты</h2>
+      <span class="panel-note">{{ facts|length }}</span>
+    </div>
+    <ul class="memory-list">
+      {% for fact in facts %}
+        <li>
+          <div>
+            <strong>{{ fact.key }}</strong>
+            <span>{{ fact.value }}</span>
+          </div>
+          <form method="post" action="/ui/memory/{{ fact.id }}/delete">
+            <button class="link-danger" type="submit">Удалить</button>
+          </form>
+        </li>
+      {% else %}
+        <li class="muted">Пока нет фактов. Добавь первый — и следующий разбор станет точнее.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

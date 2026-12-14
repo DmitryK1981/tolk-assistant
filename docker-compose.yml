@@ -1,0 +1,20 @@
+services:
+  tolk:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "${TOLK_PORT:-8000}:8000"
+    volumes:
+      - tolk_data:/app/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  tolk_data:

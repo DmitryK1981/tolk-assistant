@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Задачи · Толк{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Задачи</p>
+    <h1>Что нужно сделать</h1>
+    <p class="lede">Отмечай выполненное. Повторное нажатие ничего не сломает — операция идемпотентна.</p>
+  </div>
+  <div class="export-links">
+    <span>Скачать:</span>
+    <a href="/export?user_id={{ current_user }}&type=tasks&format=csv">CSV</a>
+    <a href="/export?user_id={{ current_user }}&type=tasks&format=json">JSON</a>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="chips">
+    <a class="chip{% if not status_filter and not review %} is-active{% endif %}" href="/ui/tasks">Все</a>
+    <a class="chip{% if status_filter == 'open' %} is-active{% endif %}" href="/ui/tasks?status=open">В работе</a>
+    <a class="chip{% if status_filter == 'done' %} is-active{% endif %}" href="/ui/tasks?status=done">Выполненные</a>
+    <a class="chip{% if review %} is-active{% endif %}" href="/ui/tasks?review=1">Требует проверки</a>
+  </div>
+  <span class="toolbar-note">{{ tasks|length }} задач</span>
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Задача</th>
+        <th>Срок</th>
+        <th>Приоритет</th>
+        <th>Статус</th>
+        <th>Метки</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+        <tr{% if task.needs_review %} class="row-review"{% endif %}>
+          <td class="cell-title">
+            <a href="/ui/items/{{ task.id }}">{{ task.title }}</a>
+            {% if task.needs_review %}<span class="review-badge review-badge-small">проверка</span>{% endif %}
+          </td>
+          <td>{{ task.due_date|short_date }}</td>
+          <td><span class="priority priority-{{ task.priority.value }}">{{ priority_label(task.priority) }}</span></td>
+          <td><span class="status status-{{ task.status.value }}">{{ status_label(task.status) }}</span></td>
+          <td class="cell-tags">
+            {% for tag in task.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}
+          </td>
+          <td class="cell-action">
+            {% if task.status.value == 'open' %}
+              <form method="post" action="/ui/tasks/{{ task.id }}/done">
+                <button class="btn btn-small" type="submit">Выполнить</button>
+              </form>
+            {% else %}
+              <span class="done-mark" aria-label="Выполнена">✓</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6"><div class="empty-inline">Задач пока нет. Вставь текст во «Входящих».</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

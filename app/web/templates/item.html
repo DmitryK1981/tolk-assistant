@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · Толк{% endblock %}
+{% block content %}
+<a class="back-link" href="/">← Входящие</a>
+
+<div class="card-layout">
+  <section class="panel item-panel">
+    <div class="item-top">
+      <span class="type-badge type-{{ item.item_type.value }}">{{ type_label(item.item_type) }}</span>
+      {% if item.needs_review %}
+        <span class="review-badge">{{ reason_label(item.review_reason) }}</span>
+      {% endif %}
+    </div>
+    <h1 class="item-heading">{{ item.title }}</h1>
+
+    {% if item.item_type.value == 'task' %}
+      <dl class="details">
+        <div><dt>Срок</dt><dd>{{ item.due_date|short_date }}</dd></div>
+        <div><dt>Приоритет</dt><dd><span class="priority priority-{{ item.priority.value }}">{{ priority_label(item.priority) }}</span></dd></div>
+        <div><dt>Статус</dt><dd><span class="status status-{{ item.status.value }}">{{ status_label(item.status) }}</span></dd></div>
+        <div><dt>Метки</dt><dd>{% for tag in item.tags %}<span class="tag">#{{ tag }}</span>{% else %}—{% endfor %}</dd></div>
+      </dl>
+      {% if item.status.value == 'open' %}
+        <form method="post" action="/ui/tasks/{{ item.id }}/done">
+          <button class="btn btn-primary" type="submit">Отметить выполненной</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p class="note-text">{{ item.text }}</p>
+      <div class="item-meta">
+        {% for tag in item.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}
+      </div>
+      <div class="item-actions">
+        <details class="edit-note">
+          <summary class="btn btn-ghost">Редактировать заметку</summary>
+          <form method="post" action="/ui/notes/{{ item.id }}/edit" class="note-edit-form">
+            <label class="field">
+              <span>Текст</span>
+              <textarea name="text" rows="6" maxlength="4000" required>{{ item.text }}</textarea>
+            </label>
+            <label class="field">
+              <span>Теги через запятую</span>
+              <input name="tags" value="{{ item.tags|join(', ') }}">
+            </label>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+          </form>
+        </details>
+        <form method="post" action="/ui/notes/{{ item.id }}/delete"
+              data-confirm="Удалить заметку? Это действие нельзя отменить.">
+          <button class="btn btn-danger" type="submit">Удалить заметку</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if item.needs_review %}
+      <div class="review-callout">
+        <p><strong>Почему нужна проверка:</strong> {{ reason_label(item.review_reason) }}.</p>
+        <a class="btn" href="/review">Перейти к проверке</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel audit-panel">
+    <div class="panel-head">
+      <h2>Аудит элемента</h2>
+      <span class="panel-note">вход → выход → причина</span>
+    </div>
+    {% for run in audit %}
+      <details class="audit-run{% if run.status == 'error' %} audit-run-error{% endif %}">
+        <summary>
+          <span class="audit-action">{{ run.action }}</span>
+          <span class="status status-{{ run.status }}">{{ 'ошибка' if run.status == 'error' else 'ок' }}</span>
+          <span class="audit-duration">{{ run.duration_ms }} мс</span>
+          <span class="audit-time">{{ run.created_at|short_dt }}</span>
+        </summary>
+        <div class="audit-body">
+          {% if run.error %}<p class="audit-reason"><strong>Причина:</strong> {{ reason_label(run.error) }} <code>{{ run.error }}</code></p>{% endif %}
+          <h3>Вход</h3>
+          <pre>{{ run.input|pretty_json }}</pre>
+          <h3>Выход</h3>
+          <pre>{{ run.output|pretty_json }}</pre>
+        </div>
+      </details>
+    {% else %}
+      <p class="muted">Запусков пока нет.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

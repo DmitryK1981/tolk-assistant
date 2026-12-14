@@ -1,0 +1,28 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Локальные материалы задания не должны попадать в Docker-контекст.
+zadanie
+*.docx
+# Локальная папка со сдачей не должна попадать в Docker-образ.
+submission
+.venv
+venv
+__pycache__
+*.py[cod]
+*.db
+*.db-wal
+*.db-shm
+data
+tests
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+*.log
+.idea
+.vscode

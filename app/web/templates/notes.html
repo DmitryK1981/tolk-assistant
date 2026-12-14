@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Заметки · Толк{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Заметки</p>
+    <h1>Мысли, которые стоит сохранить</h1>
+    <p class="lede">Идеи, наблюдения, черновики и ссылки. Всё, что не является действием, живёт здесь.</p>
+  </div>
+  <span class="count-pill">{{ notes|length }} заметок</span>
+</div>
+
+<div class="toolbar">
+  <div class="chips">
+    <a class="chip{% if not review %} is-active{% endif %}" href="/ui/notes">Все</a>
+    <a class="chip{% if review %} is-active{% endif %}" href="/ui/notes?review=1">
+      Требует проверки{% if notes_review_count %} <span class="chip-count">{{ notes_review_count }}</span>{% endif %}
+    </a>
+  </div>
+  <a class="toolbar-note" href="/">Добавить заметку во «Входящих» →</a>
+</div>
+
+<div class="feed">
+  {% for note in notes %}
+    <a class="item-card{% if note.needs_review %} needs-review{% endif %}" href="/ui/items/{{ note.id }}">
+      <div class="item-top">
+        <span class="type-badge type-note">Заметка</span>
+        {% if note.needs_review %}
+          <span class="review-badge">{{ reason_label(note.review_reason) }}</span>
+        {% endif %}
+      </div>
+      <h2 class="item-title">{{ note.title }}</h2>
+      <p class="item-excerpt">
+        {{ note.text[:240] }}{% if note.text|length > 240 %}…{% endif %}
+      </p>
+      <div class="item-meta">
+        {% for tag in note.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}
+        <span class="meta meta-time">{{ note.created_at|short_dt }}</span>
+      </div>
+    </a>
+  {% else %}
+    <div class="empty">
+      <p class="empty-title">Заметок пока нет</p>
+      <p>Вставь мысль во «Входящих» — если это не действие, она станет заметкой.</p>
+      <a class="btn" href="/">Во «Входящие»</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

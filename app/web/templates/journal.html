@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Журнал · Толк{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Журнал</p>
+    <h1>Каждый запуск — на виду</h1>
+    <p class="lede">Видно, что подали, что вернула модель, сколько это заняло и почему понадобился человек.</p>
+  </div>
+  <span class="count-pill">{{ runs|length }} записей</span>
+</div>
+
+<div class="toolbar">
+  <div class="chips">
+    <a class="chip{% if not errors %} is-active{% endif %}" href="/journal">Все</a>
+    <a class="chip{% if errors %} is-active{% endif %}" href="/journal?errors=1">Только ошибки</a>
+  </div>
+  <span class="toolbar-note">Последние 100 запусков</span>
+</div>
+
+<div class="journal">
+  {% for run in runs %}
+    <details class="audit-run{% if run.status == 'error' %} audit-run-error{% endif %}">
+      <summary>
+        <span class="audit-action">{{ run.action }}</span>
+        <span class="status status-{{ run.status }}">{{ 'ошибка' if run.status == 'error' else 'ок' }}</span>
+        {% if run.error %}<span class="audit-error">{{ run.error }}</span>{% endif %}
+        <span class="audit-duration">{{ run.duration_ms }} мс</span>
+        <span class="audit-time">{{ run.created_at|short_dt }}</span>
+      </summary>
+      <div class="audit-body">
+        {% if run.entity_id %}
+          <p class="audit-link">
+            Связанный элемент:
+            <a href="/ui/items/{{ run.entity_id }}">{{ run.entity_id }}</a>
+          </p>
+        {% endif %}
+        <div class="audit-grid">
+          <div>
+            <h3>Вход</h3>
+            <pre>{{ run.input|pretty_json }}</pre>
+          </div>
+          <div>
+            <h3>Выход</h3>
+            <pre>{{ run.output|pretty_json }}</pre>
+          </div>
+        </div>
+        {% if run.error %}
+          <p class="audit-reason"><strong>Причина:</strong> {{ reason_label(run.error) }} <code>{{ run.error }}</code></p>
+        {% endif %}
+      </div>
+    </details>
+  {% else %}
+    <div class="empty">
+      <p class="empty-title">Журнал пуст</p>
+      <p>Запуски появятся после первого разбора текста.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

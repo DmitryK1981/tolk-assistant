@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Входящие · Толк{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Входящие</p>
+    <h1>Сбрось текст. <em>Получишь действие.</em></h1>
+    <p class="lede">
+      Мысль, кусок переписки, ссылка — «Толк» разложит это в задачу или заметку.
+      Если не уверен, честно отправит на проверку.
+    </p>
+  </div>
+  <form class="capture" method="post" action="/ui/capture">
+    <label class="sr-only" for="capture-text">Текст для разбора</label>
+    <textarea id="capture-text" name="text" rows="5" maxlength="4000" required
+      placeholder="Например: «Завтра до обеда отправить Ире договор и уточнить реквизиты»"></textarea>
+    <div class="capture-actions">
+      <span class="hint">Ctrl + Enter — разобрать</span>
+      <button class="btn btn-primary" type="submit">Разобрать</button>
+    </div>
+  </form>
+</section>
+
+<div class="toolbar">
+  <div class="chips">
+    <a class="chip{% if not review %} is-active{% endif %}" href="/">Все</a>
+    <a class="chip{% if review %} is-active{% endif %}" href="/?review=1">
+      Требует проверки{% if review_count %} <span class="chip-count">{{ review_count }}</span>{% endif %}
+    </a>
+  </div>
+  <span class="toolbar-note">Последние 50 элементов</span>
+</div>
+
+<div class="feed">
+  {% for item in items %}
+    <a class="item-card{% if item.needs_review %} needs-review{% endif %}" href="/ui/items/{{ item.id }}">
+      <div class="item-top">
+        <span class="type-badge type-{{ item.item_type.value }}">{{ type_label(item.item_type) }}</span>
+        {% if item.needs_review %}
+          <span class="review-badge">требует проверки</span>
+        {% endif %}
+      </div>
+      <h2 class="item-title">{{ item.title }}</h2>
+      <div class="item-meta">
+        {% if item.due_date %}<span class="meta">до {{ item.due_date|short_date }}</span>{% endif %}
+        {% if item.priority %}<span class="priority priority-{{ item.priority.value }}">{{ priority_label(item.priority) }}</span>{% endif %}
+        {% for tag in item.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}
+        <span class="meta meta-time">{{ item.created_at|short_dt }}</span>
+      </div>
+      {% if item.text and item.item_type.value == 'note' %}
+        <p class="item-excerpt">{{ item.text[:180] }}{% if item.text|length > 180 %}…{% endif %}</p>
+      {% endif %}
+    </a>
+  {% else %}
+    <div class="empty">
+      <p class="empty-title">Пока пусто</p>
+      <p>Вставь первый текст выше — и он появится здесь.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

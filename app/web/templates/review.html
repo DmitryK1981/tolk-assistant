@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Проверка · Толк{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Ручная проверка</p>
+    <h1>Разбери то, в чём ИИ не уверен</h1>
+    <p class="lede">Система не выдумывает. Проверь формулировку, приоритет или текст — и подтверди.</p>
+  </div>
+  <span class="count-pill">{{ items|length }} в очереди</span>
+</div>
+
+<div class="review-list">
+  {% for item in items %}
+    <article class="review-card">
+      <div class="item-top">
+        <span class="type-badge type-{{ item.item_type.value }}">{{ type_label(item.item_type) }}</span>
+        <span class="review-badge">{{ reason_label(item.review_reason) }}</span>
+      </div>
+      <h2 class="item-title">{{ item.title }}</h2>
+      <p class="raw-input">{{ item.text if item.text else item.title }}</p>
+
+      <form method="post" action="/ui/items/{{ item.id }}/review">
+        {% if item.item_type.value == 'task' %}
+          <div class="form-row">
+            <label class="field">
+              <span>Заголовок</span>
+              <input name="title" value="{{ item.title }}" maxlength="300" required>
+            </label>
+            <label class="field field-narrow">
+              <span>Приоритет</span>
+              <select name="priority">
+                {% for value in ['low', 'medium', 'high'] %}
+                  <option value="{{ value }}"{% if item.priority and item.priority.value == value %} selected{% endif %}>{{ priority_label(value) }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+        {% else %}
+          <label class="field">
+            <span>Текст заметки</span>
+            <textarea name="text" rows="3" required>{{ item.text }}</textarea>
+          </label>
+          <label class="field">
+            <span>Теги через запятую</span>
+            <input name="tags" value="{{ item.tags|join(', ') }}">
+          </label>
+        {% endif %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Подтвердить</button>
+          <a class="btn btn-ghost" href="/ui/items/{{ item.id }}">Открыть карточку</a>
+        </div>
+      </form>
+    </article>
+  {% else %}
+    <div class="empty">
+      <p class="empty-title">Всё разобрано</p>
+      <p>Очередь пуста. Новые сомнительные элементы появятся здесь автоматически.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

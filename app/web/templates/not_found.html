@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Не найдено · Толк{% endblock %}
+{% block content %}
+<div class="empty empty-page">
+  <p class="empty-title">Элемент не найден</p>
+  <p>{{ error or "Возможно, он удалён или принадлежит другому пользователю." }}</p>
+  <a class="btn" href="/">Вернуться во «Входящие»</a>
+</div>
+{% endblock %}
